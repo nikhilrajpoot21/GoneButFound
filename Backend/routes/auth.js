@@ -2,14 +2,7 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/user");
-const jwt = require("jsonwebtoken");
 
-// Generate JWT
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-};
-
-// Register
 // Signup
 router.post("/signup", async (req, res) => {
   const { name, email, password } = req.body;
@@ -34,7 +27,7 @@ router.post("/login", async (req, res) => {
     const isMatch = await user.matchPassword(password);
     if (!isMatch) return res.render("login", { error: "Invalid email or password" });
 
-    res.redirect(`/dashboard?user=${user.name}`); 
+    res.redirect("/dashboard");
   } catch (err) {
     res.render("login", { error: "Server error. Try again." });
   }
