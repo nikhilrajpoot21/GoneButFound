@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Lost & Found Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+  <div class="flex flex-col md:flex-row items-center justify-center max-w-6xl p-8 gap-8">
+
+    <!-- Left: Text + Buttons -->
+    <div class="flex-1 text-center md:text-left space-y-6 slide-in-left">
+      <h1 class="text-4xl font-extrabold text-gray-900">
+        Welcome to Campus Lost & Found Portal
+      </h1>
+      <p class="text-gray-600 text-lg">
+        A centralized platform to report and recover lost items within our campus.
+      </p>
+      <div class="flex justify-center md:justify-start gap-4 mt-4">
+        <a href="/login" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg shadow-md transition transform hover:scale-105">
+          Get Started
+        </a>
+        <a href="/about" class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-8 py-3 rounded-lg shadow-md transition transform hover:scale-105">
+          Learn More
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Image -->
+    <div class="flex-1 slide-in-right">
+      <img src="../images/GoneButFound.png" alt="Lost and Found" class="w-full max-w-md mx-auto rounded-xl shadow-lg">
+    </div>
+
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const left = document.querySelector('.slide-in-left');
+      const right = document.querySelector('.slide-in-right');
+      setTimeout(() => {
+        left.classList.add('show');
+        right.classList.add('show');
+      }, 100); 
+    });
+  </script>
+
+</body>
+</html>
