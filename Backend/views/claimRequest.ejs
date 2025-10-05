@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claim Requests | GoneButFound</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen px-4 py-10">
+
+  <!-- Header -->
+  <section class="text-center mb-10">
+    <img src="/images/GoneButFound.png" alt="Logo" class="h-14 sm:h-16 mx-auto mb-4" />
+    <h1 class="text-3xl sm:text-4xl font-extrabold">Claim Requests</h1>
+    <p class="text-gray-600 text-sm sm:text-base">Review and verify all incoming claims</p>
+  </section>
+
+  <!-- Error Message -->
+  <% if (error) { %>
+    <div class="max-w-3xl mx-auto mb-6 bg-red-100 text-red-800 border border-red-300 rounded-lg p-4 text-center">
+      <%= error %>
+    </div>
+  <% } %>
+
+  <!-- Filter Dropdown -->
+  <div class="max-w-7xl mx-auto mb-6 flex justify-end">
+    <select id="statusFilter" onchange="filterClaims()" class="px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <option value="All">All</option>
+      <option value="Pending">Pending</option>
+      <option value="Approved">Approved</option>
+      <option value="Rejected">Rejected</option>
+      <option value="Under Review">Under Review</option>
+    </select>
+  </div>
+
+  <!-- Claim Request Grid -->
+  <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <% if (claimRequests.length === 0) { %>
+      <p class="text-center col-span-full text-gray-500">No claim requests at the moment.</p>
+    <% } else { %>
+      <% claimRequests.forEach((request, index) => { %>
+        <div class="claim-card bg-white rounded-xl shadow-md p-4 space-y-3 relative" data-status="<%= request.status %>">
+          <h2 class="text-base font-semibold text-green-600">🧾 <%= request.postId?.itemName || 'Unnamed Item' %></h2>
+          <p class="text-xs text-gray-500">📅 <%= new Date(request.createdAt).toLocaleDateString() %></p>
+          <p class="text-sm"><span class="font-semibold">Category:</span> <%= request.postId?.category || 'N/A' %></p>
+          <p class="text-sm"><span class="font-semibold">Claimant:</span> <%= request.claimantId?.name || 'Unknown' %></p>
+
+          <span class="inline-block px-2 py-1 rounded-full text-xs font-semibold
+            <%= request.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : '' %>
+            <%= request.status === 'Approved' ? 'bg-green-100 text-green-800' : '' %>
+            <%= request.status === 'Rejected' ? 'bg-red-100 text-red-800' : '' %>
+            <%= request.status === 'Under Review' ? 'bg-blue-100 text-blue-800' : '' %>">
+            <%= request.status %>
+          </span>
+
+          <button onclick="toggleDetails(<%= index %>)" class="text-indigo-600 text-sm underline focus:outline-none">
+            Read More
+          </button>
+
+          <div id="details-<%= index %>" class="hidden transition-all duration-300 ease-in-out text-sm space-y-2 mt-3">
+            <p><span class="font-semibold">Email:</span> <%= request.claimantId?.email || 'N/A' %></p>
+            <p><span class="font-semibold">Enrollment:</span> <%= request.enrollmentNumber || 'N/A' %></p>
+            <p><span class="font-semibold">Course:</span> <%= request.course || 'N/A' %></p>
+            <p><span class="font-semibold">Branch:</span> <%= request.branch || 'N/A' %></p>
+            <p><span class="font-semibold">Semester:</span> <%= request.semester || 'N/A' %></p>
+            <p><span class="font-semibold">Section:</span> <%= request.section || 'N/A' %></p>
+            <p><span class="font-semibold">Contact:</span> <%= request.phoneNumber || 'N/A' %></p>
+            <% if (request.alternatePhone) { %>
+              <p><span class="font-semibold">Alternate Phone:</span> <%= request.alternatePhone %></p>
+            <% } %>
+            <p><span class="font-semibold">Item Description:</span> <%= request.itemDescription || 'N/A' %></p>
+            <p><span class="font-semibold">Specific Details:</span> <%= request.specificDetails || 'N/A' %></p>
+            <p><span class="font-semibold">Location:</span> <%= request.locationDetails || 'N/A' %></p>
+
+            <% if (request.idCardImage) { %>
+              <div>
+                <p class="font-semibold">ID Card:</p>
+                <img src="<%= request.idCardImage %>" alt="ID Card" class="w-full max-w-xs rounded border" />
+              </div>
+            <% } %>
+
+            <% if (request.additionalProof) { %>
+              <div>
+                <p class="font-semibold">Additional Proof:</p>
+                <img src="<%= request.additionalProof %>" alt="Additional Proof" class="w-full max-w-xs rounded border" />
+              </div>
+            <% } %>
+
+            <% if (request.adminNotes) { %>
+              <div class="bg-gray-50 p-2 rounded border">
+                <p class="font-semibold">Admin Notes:</p>
+                <p><%= request.adminNotes %></p>
+              </div>
+            <% } %>
+
+            <% if (['Pending', 'Under Review'].includes(request.status)) { %>
+              <form class="space-y-3 pt-3 border-t" onsubmit="handleStatusUpdate(event, '<%= request._id %>')">
+                <textarea 
+                  name="adminNotes" 
+                  rows="2" 
+                  placeholder="Add verification notes..." 
+                  class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none resize-none text-sm"
+                ></textarea>
+                <div class="flex justify-center gap-3">
+                  <button 
+                    type="button"
+                    onclick="updateStatus('<%= request._id %>', 'Approved', this.form.adminNotes.value)"
+                    class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 hover:shadow-md transition">
+                    ✅ Accept
+                  </button>
+                  <button 
+                    type="button"
+                    onclick="updateStatus('<%= request._id %>', 'Rejected', this.form.adminNotes.value)"
+                    class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 hover:shadow-md transition">
+                    ❌ Reject
+                  </button>
+                </div>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <!-- JS -->
+  <script>
+    function toggleDetails(index) {
+      const el = document.getElementById(`details-${index}`);
+      el.classList.toggle("hidden");
+    }
+
+    async function updateStatus(claimId, status, adminNotes) {
+      try {
+        const response = await fetch(`/api/claim/claim/status/${claimId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, adminNotes })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          alert('Status updated successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to update status. Please try again.');
+      }
+    }
+
+    function filterClaims() {
+      const selected = document.getElementById("statusFilter").value;
+      const cards = document.querySelectorAll(".claim-card");
+
+      cards.forEach(card => {
+        const status = card.getAttribute("data-status");
+        if (selected === "All" || status === selected) {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden"); // ✅ Fixed line
+        }
+      });
+    }
+  </script>
+</body>
+</html>
